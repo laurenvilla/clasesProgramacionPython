@@ -1,66 +1,77 @@
-Tarea 5.
+import os
 
-Dado el archivo fasta, hacer un programa con las siguientes funcioens
+# Nombre del archivo FASTA
+archivo_fasta = input("Nombre del archivo FASTA: ")
+# Obtener nombre del organismo
+nombre_organismo = os.path.basename(archivo_fasta).split(".")[0]
 
-(1 punto)
-1. Para todos los encabezados, lo imprima en el formato
-"Organismo <el nombre del fasta>, contig <el contenido del encabezado, sin el ">""
+complemento = {
+    "A": "T",
+    "T": "A",
+    "G": "C",
+    "C": "G"
+}
 
-(2 punto)
-2. Para cada línea de secuencia genómica, imprima su contenido de GC en el formato "GC línea <número de línea>: <GC"
+total_gc = 0
+total_bases = 0
+numero_linea = 0
+primera_secuencia = False
 
-(2 puntos)
-3. Para la primera secuencia de cada segmento, imprima su secuencia complementaria
+# Abrir archivo FASTA
+with open(archivo_fasta, "r") as archivo:
+    for linea in archivo:
+        numero_linea += 1
+        linea = linea.strip()
 
-(2 punto)
-4. Imprima el número de línea donde encuentre el codón "ATG" en el formato "ATG en línea <número de línea>"
+        if linea == "":
+            continue
 
-(1 punto)
-5. Calcule el contenido GC total del archivo y lo imprima al final en formato "GC total del archivo: <GC>"
+        # 1. Identificar encabezados
+        if linea.startswith(">"):
+            encabezado = linea[1:].replace(" ", "")
 
-ejemplo:
-fasta se usa para representar secuencias genómicas
-puede contener las secuencias de muchos organismos, cada una separada con un encabezado que comienza con ">"
-después del encabezado puede haber cualquier número de líneas con secuencias que pueden ser de nucleótidos o de aminoácidos
+            print("Organismo " + nombre_organismo +
+                  ", contig " + encabezado)
 
-Ejemplo:
-Archivo fasta: "humano.fasta"
->chr 1
-AAAAATGTTTT
-AAAAAAAAAAA
->chr 2
-GGGGGGGGGGG
-ATGCCCCCCCC
-AAAAAACCCCC
-atgCCCCCCCC
+            primera_secuencia = True
+            secuencia_anterior = ""
 
-nos debe de imprimir:
-Organismo humano, contig chr1
-GC línea 2: .09
-TTTTTACAAAA
-ATG en línea 2
-GC línea 3: 0
-Organismo humano, contig chr2
-GC línea 5: 1
-CCCCCCCCCCC
-GC línea 6: .81
-ATG en línea 6
-GC línea 7: .45
-GC línea 8: .81
-ATG en línea 8
-GC total del archivo: .53
+        else:
+            secuencia = linea.upper()
 
-(2 a 8 puntos según la dificultad)
-6. Para el formato que te toca, explicar el nombre, extensión del archivo, para qué se usa, en qué consiste (qué reglas debe seguir el archivo para cumplir el formato) y un ejemplo. 
+            # 2. Calcular contenido GC por línea
+            cantidad_gc = secuencia.count("G") + secuencia.count("C")
+            gc_linea = cantidad_gc / len(secuencia)
 
-(2) fna
-(2) faa
-(3) genbank
-(4) fastq
-(4) gff3
-(6) Multiple Alignment Format
-(6) Newick
-(6) ClustalW
-(6) sam
-(8) json
-(8) xml
+            print("GC línea " + str(numero_linea) + ": " +
+                  format(gc_linea, ".2f").lstrip("0"))
+
+            total_gc += cantidad_gc
+            total_bases += len(secuencia)
+
+            # 3. Obtener secuencia complementaria
+            if primera_secuencia:
+                complementaria = ""
+
+                for base in secuencia:
+                    complementaria += complemento.get(base, base)
+
+                print("Complementaria: " + complementaria)
+                primera_secuencia = False
+
+            # 4. Buscar codón ATG
+            secuencia_completa = secuencia_anterior + secuencia
+
+            if "ATG" in secuencia_completa:
+                print("ATG en línea " + str(numero_linea))
+
+            secuencia_anterior = secuencia[-2:]
+
+# 5. Calcular GC total del archivo
+if total_bases > 0:
+    gc_total = total_gc / total_bases
+
+    print("GC total del archivo: " +
+          format(gc_total, ".2f").lstrip("0"))
+else:
+    print("El archivo no contiene secuencias.")
